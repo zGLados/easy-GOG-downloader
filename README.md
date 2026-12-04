@@ -71,7 +71,7 @@ gog-downloader --list
 ### Option 2: From source
 
 1. Clone or download this repository
-2. Install Python 3.8+
+2. Install Python 3.10+
 3. Install dependencies:
 ```bash
 pip install -r requirements.txt

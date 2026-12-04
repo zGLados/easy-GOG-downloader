@@ -4,7 +4,7 @@
 
 ### 1. Installation
 
-Ensure Python 3.8+ is installed:
+Ensure Python 3.10+ is installed:
 ```bash
 python3 --version
 ```
