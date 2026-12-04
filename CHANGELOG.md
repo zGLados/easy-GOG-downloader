@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] - 2026-12-04
+
+### Fixed
+- **Windows downloads failing**: Every download aborted with `[WinError 10038] An operation was attempted on something that is not a socket`
+  - Cause: the 'q' key check used `select()` on stdin, which only supports sockets on Windows
+  - The key check now uses `msvcrt.kbhit()`/`msvcrt.getwch()` on Windows and keeps `select()` on Linux/macOS
+  - The key check is skipped when stdin is not a terminal (e.g. redirected input)
+- Thanks to a user for reporting the issue and providing a tested patch
+
 ## [1.2.0] - 2026-03-16
 
 ### Changed

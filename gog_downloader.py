@@ -14,7 +14,32 @@ from typing import List, Dict, Optional
 from tqdm import tqdm
 import time
 import signal
-import select
+
+
+if os.name == "nt":
+    import msvcrt
+else:
+    import select
+
+
+def _read_stop_key() -> Optional[str]:
+    """Return a pending key press without blocking, or None.
+
+    Uses msvcrt on Windows (select() only works on sockets there) and
+    select() on POSIX. Skips the check when stdin is not a terminal.
+    """
+    try:
+        if not sys.stdin or not sys.stdin.isatty():
+            return None
+        if os.name == "nt":
+            if msvcrt.kbhit():
+                return msvcrt.getwch()
+            return None
+        if sys.stdin in select.select([sys.stdin], [], [], 0)[0]:
+            return sys.stdin.read(1)
+    except (OSError, ValueError):
+        return None
+    return None
 
 # Global flag for graceful shutdown
 _stop_requested = False
@@ -233,13 +258,12 @@ class GOGDownloader:
                             return False
                         
                         # Check for 'q' key press (non-blocking)
-                        if sys.stdin in select.select([sys.stdin], [], [], 0)[0]:
-                            key = sys.stdin.read(1)
-                            if key.lower() == 'q':
-                                print("\n\nDownload stopped by user. Progress has been saved.")
-                                print("   Run the command again to resume from where you left off.\n")
-                                _stop_requested = True
-                                return False
+                        key = _read_stop_key()
+                        if key and key.lower() == 'q':
+                            print("\n\nDownload stopped by user. Progress has been saved.")
+                            print("   Run the command again to resume from where you left off.\n")
+                            _stop_requested = True
+                            return False
                         
                         if chunk:
                             f.write(chunk)
